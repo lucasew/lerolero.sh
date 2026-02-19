@@ -1,0 +1,14 @@
+[tools]
+shellcheck = "0.11.0"
+shfmt = "3.12.0"
+
+[tasks]
+"lint:shellcheck" = "shellcheck lero"
+"lint:shfmt" = "shfmt -d lero"
+lint = { depends = ["lint:*"] }
+"fmt:shfmt" = "shfmt -w lero"
+fmt = { depends = ["fmt:*"] }
+test = "./lero > /dev/null"
+codegen = "echo 'No codegen needed'"
+install = "mise install"
+ci = { depends = ["lint", "test"] }

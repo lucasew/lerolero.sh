@@ -1,0 +1,62 @@
+name: Release
+
+permissions:
+  contents: write
+  pull-requests: write
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+            fetch-depth: 0
+
+      - uses: jdx/mise-action@v2
+        with:
+            install: true
+            cache: true
+            experimental: true
+
+      - run: mise run install
+      - run: mise run codegen
+
+      - name: Check for changes
+        run: |
+            git diff --exit-code || echo "changes_detected=true" >> $GITHUB_ENV
+
+      - name: Create PR if changes
+        if: env.changes_detected == 'true'
+        uses: peter-evans/create-pull-request@v5
+        with:
+            token: ${{ secrets.GITHUB_TOKEN }}
+            title: "chore: update generated code"
+            body: "This PR updates generated code based on the latest changes."
+            branch: "chore/codegen-update"
+            base: "${{ github.head_ref || github.ref_name }}"
+
+      - run: mise run ci
+
+      - name: Release
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+        env:
+            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+            gh release create ${{ github.ref_name }} --generate-notes
+
+      - name: Upload Artifacts
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@v4
+        with:
+             name: lero
+             path: lero
