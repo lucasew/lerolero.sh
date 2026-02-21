@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # vim:ft=sh
+# shellcheck disable=SC2034
 
 # Gerador de lero lero
 
-TAB1=$(cat <<EOF
+TAB1=$(
+	cat <<EOF
 Caros amigos, 
 Por outro lado, 
 Assim mesmo, 
@@ -37,7 +39,8 @@ A certificação de metodologias que nos auxiliam a lidar com
 EOF
 )
 
-TAB2=$(cat <<EOF
+TAB2=$(
+	cat <<EOF
 a execução dos pontos do programa 
 a complexidade dos estudos efetuados 
 a contínua expansão de nossa atividade 
@@ -71,7 +74,8 @@ o julgamento imparcial das eventualidades
 EOF
 )
 
-TAB3=$(cat <<EOF
+TAB3=$(
+	cat <<EOF
 nos obriga à análise 
 cumpre um papel essencial na formulação 
 exige a precisão e a definição 
@@ -105,7 +109,8 @@ afeta positivamente a correta previsão
 EOF
 )
 
-TAB4=$(cat <<EOF
+TAB4=$(
+	cat <<EOF
 das condições financeiras e administrativas exigidas.
 das diretrizes de desenvolvimento para o futuro.
 do sistema de participação geral.
@@ -140,12 +145,13 @@ EOF
 )
 
 STMT=$(for I in $(seq 4); do
-    # Pega o valor da variável do step no estilo MacGyver memo
-    TEXT=$(eval "printf \"\$TAB$I\"")
-    # Usa printf pra separar as linhas certo e sorteia uma frase do step
-    printf "$TEXT" | shuf -n 1
+	# Pega o valor da variável do step no estilo MacGyver memo
+	VAR="TAB$I"
+	TEXT="${!VAR}"
+	# Usa printf pra separar as linhas certo e sorteia uma frase do step
+	printf '%s' "$TEXT" | shuf -n 1
 done)
 
 # Junta as 4 partes na mesma linha
+# shellcheck disable=SC2086
 echo $STMT
-

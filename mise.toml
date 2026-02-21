@@ -1,0 +1,12 @@
+[tools]
+shellcheck = "0.10.0"
+shfmt = "3.10.0"
+
+[tasks.lint]
+run = "shellcheck lero"
+
+[tasks.fmt]
+run = "shfmt -d lero"
+
+[tasks.fmt_fix]
+run = "shfmt -w lero"

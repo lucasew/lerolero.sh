@@ -1,0 +1,1 @@
+- 2026-02-21: Use bash indirect expansion ${!VAR} instead of eval for safer variable access.
